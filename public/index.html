@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PointPilot — Real-Time Award Flight &amp; Points Search Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="brand-home" role="button" tabindex="0">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">PointPilot</span>
+            <span class="brand-tag">Award Search</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Main navigation">
+          <button class="nav-tab active" data-view="search" type="button">
+            <span>Search Flights</span>
+          </button>
+          <button class="nav-tab" data-view="explore" type="button">
+            <span>Explore &amp; Calendar</span>
+          </button>
+          <button class="nav-tab" data-view="transfers" type="button">
+            <span>Transfer Partners</span>
+            <span class="nav-badge" id="nav-bonus-count" hidden>0</span>
+          </button>
+          <button class="nav-tab" data-view="wallet" type="button">
+            <span>My Wallet</span>
+            <span class="nav-badge neutral" id="nav-wallet-total">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="status-pill" id="live-status-pill" title="Live Seats.aero inventory for Days 1–60 + Free 365-Day Award Chart &amp; Live Airline Search for Days 61–365">
+            <span class="status-dot"></span>
+            <span id="status-mode-text">Live 60d + 365d Free</span>
+            <span class="status-sep">•</span>
+            <span id="status-quota-text" class="tabular">0/1k req</span>
+          </div>
+          <button class="icon-btn" id="theme-toggle-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="settings-btn" type="button" title="API Settings" aria-label="API Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- ==================== VIEW 1: SEARCH FLIGHTS ==================== -->
+      <section id="view-search" class="view-section active">
+        <div class="search-hero card">
+          <form id="search-form" autocomplete="off">
+            <div class="search-grid-top">
+              <!-- Origin Multi-Token Input -->
+              <div class="field-group airport-group">
+                <label class="field-label" for="origin-input">From (Airports or Region)</label>
+                <div class="token-box" id="origin-token-box">
+                  <div class="token-list" id="origin-tokens"></div>
+                  <input type="text" id="origin-input" class="token-input" placeholder="e.g. NYC, JFK, SFO..." />
+                </div>
+                <div class="autocomplete-dropdown" id="origin-dropdown" hidden></div>
+              </div>
+
+              <!-- Swap Button -->
+              <div class="swap-col">
+                <button type="button" id="swap-airports-btn" class="swap-btn" title="Swap origins and destinations" aria-label="Swap origins and destinations">⇄</button>
+              </div>
+
+              <!-- Destination Multi-Token Input -->
+              <div class="field-group airport-group">
+                <label class="field-label" for="dest-input">To (Airports or Region)</label>
+                <div class="token-box" id="dest-token-box">
+                  <div class="token-list" id="dest-tokens"></div>
+                  <input type="text" id="dest-input" class="token-input" placeholder="e.g. LHR, TYO, EUR..." />
+                </div>
+                <div class="autocomplete-dropdown" id="dest-dropdown" hidden></div>
+              </div>
+
+              <!-- Dates -->
+              <div class="field-group">
+                <label class="field-label" for="start-date">Depart From</label>
+                <input type="date" id="start-date" class="control-input tabular" required />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="end-date">Through <span class="hint-badge" id="max-date-hint">Max 60d</span></label>
+                <input type="date" id="end-date" class="control-input tabular" required />
+              </div>
+            </div>
+
+            <div class="search-grid-bottom">
+              <div class="field-group">
+                <label class="field-label" for="cabin-select">Cabin Class</label>
+                <select id="cabin-select" class="control-input">
+                  <option value="">All Cabins</option>
+                  <option value="economy">Economy</option>
+                  <option value="premium">Premium Economy</option>
+                  <option value="business">Business</option>
+                  <option value="first">First</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="stops-select">Stops</label>
+                <select id="stops-select" class="control-input">
+                  <option value="3">Any Stops</option>
+                  <option value="0">Nonstop Only</option>
+                  <option value="1">Up to 1 Stop</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="seats-select">Passengers</label>
+                <select id="seats-select" class="control-input">
+                  <option value="1">1 Passenger</option>
+                  <option value="2">2 Passengers</option>
+                  <option value="3">3 Passengers</option>
+                  <option value="4">4 Passengers</option>
+                  <option value="5">5 Passengers</option>
+                  <option value="6">6 Passengers</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sort-select">Sort Results By</label>
+                <select id="sort-select" class="control-input">
+                  <option value="effective_points">Lowest Effective Points (with Bonuses)</option>
+                  <option value="mileage_cost">Lowest Airline Miles</option>
+                  <option value="taxes">Lowest Taxes &amp; Fees</option>
+                  <option value="duration_minutes">Shortest Duration</option>
+                  <option value="departure_time">Earliest Departure</option>
+                  <option value="stops">Fewest Stops</option>
+                </select>
+              </div>
+
+              <div class="field-group quick-range-group">
+                <span class="field-label">Quick Range / Jump</span>
+                <div class="quick-pills">
+                  <button type="button" class="pill-btn" data-days="7">7d</button>
+                  <button type="button" class="pill-btn active" data-days="14">14d</button>
+                  <button type="button" class="pill-btn" data-days="30">30d</button>
+                  <button type="button" class="pill-btn" data-days="60">60d</button>
+                  <button type="button" class="pill-btn jump-btn" data-offset="90" title="Jump 3 months out (365-day planner)">+3m</button>
+                  <button type="button" class="pill-btn jump-btn" data-offset="180" title="Jump 6 months out (365-day planner)">+6m</button>
+                  <button type="button" class="pill-btn jump-btn" data-offset="330" title="Jump 11 months out (365-day planner)">+11m</button>
+                </div>
+              </div>
+
+              <div class="search-submit-col">
+                <button type="submit" id="search-submit-btn" class="btn-primary">
+                  <span class="btn-label">Search Awards</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Credit Card & Program Filters -->
+            <div class="filter-strip">
+              <div class="filter-row">
+                <span class="filter-title">Credit Card Points:</span>
+                <div id="card-filter-chips" class="chip-wrap"></div>
+              </div>
+              <div class="filter-row secondary-filters">
+                <div class="chip-wrap">
+                  <span class="filter-title">Alliance:</span>
+                  <button type="button" class="filter-chip alliance-chip" data-alliance="Star Alliance">Star Alliance</button>
+                  <button type="button" class="filter-chip alliance-chip" data-alliance="Oneworld">Oneworld</button>
+                  <button type="button" class="filter-chip alliance-chip" data-alliance="SkyTeam">SkyTeam</button>
+                </div>
+
+                <div class="inline-controls">
+                  <label class="inline-field">
+                    <span>Program:</span>
+                    <select id="program-filter-select" class="mini-input">
+                      <option value="">All 35+ Programs</option>
+                    </select>
+                  </label>
+                  <label class="inline-field">
+                    <span>Max Pts:</span>
+                    <input type="number" id="max-points-input" class="mini-input tabular" placeholder="Any" min="1000" step="1000" />
+                  </label>
+                  <label class="inline-field">
+                    <span>Max Fees ($):</span>
+                    <input type="number" id="max-fees-input" class="mini-input tabular" placeholder="Any" min="10" step="10" />
+                  </label>
+                  <label class="switch-label" title="Show only flights bookable using balances in My Wallet">
+                    <input type="checkbox" id="bookable-only-toggle" />
+                    <span class="switch-ui"></span>
+                    <span>Bookable with My Wallet</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Popular Quick-Start Searches -->
+        <div id="search-onboarding" class="onboarding-bar card">
+          <div class="onboarding-header">
+            <div>
+              <h2>Instant Real Award Searches</h2>
+              <p>Click a popular route below or enter any airport/region above to query live Seats.aero availability across 35+ programs.</p>
+            </div>
+          </div>
+          <div class="quick-routes-grid">
+            <button type="button" class="quick-route-card" data-orig="NYC" data-dest="LON" data-cabin="" data-stops="0">
+              <span class="qr-route">NYC → LON</span>
+              <span class="qr-sub">Nonstop Transatlantic • Next 14d</span>
+            </button>
+            <button type="button" class="quick-route-card" data-orig="SFO" data-dest="TYO" data-cabin="" data-stops="3">
+              <span class="qr-route">SFO → TYO</span>
+              <span class="qr-sub">Tokyo (HND/NRT) • All Cabins</span>
+            </button>
+            <button type="button" class="quick-route-card" data-orig="JFK" data-dest="EUR" data-cabin="business" data-stops="3">
+              <span class="qr-route">JFK → EUR</span>
+              <span class="qr-sub">Europe Lie-Flat Business Class</span>
+            </button>
+            <button type="button" class="quick-route-card" data-orig="LAX" data-dest="PAR" data-cabin="" data-stops="3">
+              <span class="qr-route">LAX → PAR</span>
+              <span class="qr-sub">Paris (CDG/ORY) • Air France &amp; Partners</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error / Info Banner -->
+        <div id="search-alert" class="alert-banner" hidden></div>
+
+        <!-- Results Toolbar + Mini Calendar Heatmap Strip -->
+        <div id="results-section" hidden>
+          <div id="planner-banner" class="planner-banner card" hidden></div>
+
+          <div class="date-strip-card card" id="date-strip-card">
+            <div class="date-strip-head">
+              <div>
+                <strong>Lowest Miles by Departure Date</strong>
+                <span class="muted" id="date-strip-hint">Click a date to filter results</span>
+              </div>
+              <div class="date-strip-actions">
+                <button type="button" class="btn-ghost btn-sm" id="clear-date-filter-btn" hidden>Clear Day Filter</button>
+                <button type="button" class="btn-secondary btn-sm" id="open-full-calendar-btn">Full Calendar Grid</button>
+              </div>
+            </div>
+            <div class="date-strip-scroll" id="date-strip-items"></div>
+          </div>
+
+          <div class="results-toolbar">
+            <div class="results-summary" id="results-summary"></div>
+            <div class="view-mode-toggle">
+              <button type="button" class="mode-btn active" data-layout="table" id="layout-table-btn">Table View</button>
+              <button type="button" class="mode-btn" data-layout="cards" id="layout-cards-btn">Card View</button>
+            </div>
+          </div>
+
+          <!-- Results Container -->
+          <div id="results-container"></div>
+
+          <!-- Pagination -->
+          <div class="pagination-bar" id="pagination-bar" hidden>
+            <button type="button" id="load-more-btn" class="btn-secondary">Load More Award Flights</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: EXPLORE & CALENDAR ==================== -->
+      <section id="view-explore" class="view-section" hidden>
+        <div class="card explore-controls-card">
+          <div class="section-head">
+            <div>
+              <h2>Explore Regions &amp; Award Calendar</h2>
+              <p>Discover the cheapest destinations across entire continents or scan day-by-day cabin pricing.</p>
+            </div>
+          </div>
+          <form id="explore-form" class="explore-form-grid">
+            <div class="field-group">
+              <label class="field-label" for="explore-origin">Departure Hub / City</label>
+              <select id="explore-origin" class="control-input">
+                <option value="NYC">NYC (JFK, EWR, LGA)</option>
+                <option value="SFO">SFO Bay Area</option>
+                <option value="LAX">LAX Los Angeles</option>
+                <option value="ORD">ORD Chicago</option>
+                <option value="DFW">DFW Dallas</option>
+                <option value="MIA">MIA South Florida</option>
+                <option value="WAS">WAS Washington D.C.</option>
+                <option value="BOS">BOS Boston</option>
+                <option value="SEA">SEA Seattle</option>
+                <option value="ATL">ATL Atlanta</option>
+                <option value="YYZ">YYZ Toronto</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="explore-region">Destination Region</label>
+              <select id="explore-region" class="control-input">
+                <option value="EUR">Europe (Major Hubs)</option>
+                <option value="TYO">Tokyo &amp; Japan (HND, NRT)</option>
+                <option value="ASA">Asia (Major Hubs)</option>
+                <option value="CAR">Caribbean &amp; Mexico</option>
+                <option value="LON">London (LHR, LGW, LCY)</option>
+                <option value="PAR">Paris (CDG, ORY)</option>
+                <option value="USA">United States (Major Hubs)</option>
+                <option value="MDE">Middle East (DXB, DOH, AUH)</option>
+                <option value="OCE">Oceania (SYD, MEL, AKL)</option>
+                <option value="SAM">South America (GRU, EZE, BOG)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="explore-cabin">Cabin</label>
+              <select id="explore-cabin" class="control-input">
+                <option value="">All Cabins</option>
+                <option value="economy">Economy</option>
+                <option value="premium">Premium Economy</option>
+                <option value="business">Business</option>
+                <option value="first">First</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="explore-stops">Stops</label>
+              <select id="explore-stops" class="control-input">
+                <option value="3">Any Stops</option>
+                <option value="0">Nonstop Only</option>
+                <option value="1">Up to 1 Stop</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="explore-card">Credit Card Points</label>
+              <select id="explore-card" class="control-input">
+                <option value="">All Credit Cards &amp; Airlines</option>
+                <option value="chaseus">Chase Ultimate Rewards</option>
+                <option value="amexus">Amex Membership Rewards</option>
+                <option value="capitalone">Capital One Miles</option>
+                <option value="citius">Citi ThankYou Points</option>
+                <option value="bilt">Bilt Rewards</option>
+                <option value="wellsfargo">Wells Fargo Rewards</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="explore-start">From</label>
+              <input type="date" id="explore-start" class="control-input tabular" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="explore-end">Through</label>
+              <input type="date" id="explore-end" class="control-input tabular" />
+            </div>
+
+            <div class="explore-submit-col">
+              <button type="submit" id="explore-submit-btn" class="btn-primary">Explore Deals</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="explore-alert" class="alert-banner" hidden></div>
+        <div id="explore-planner-banner" class="planner-banner card" hidden></div>
+        <div id="explore-results-grid" class="explore-grid"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: TRANSFER PARTNERS & BONUSES ==================== -->
+      <section id="view-transfers" class="view-section" hidden>
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Live Credit Card Transfer Bonuses</h2>
+              <p>Real-time active transfer promotions synced from Seats.aero. Click any bonus to search award flights using that boosted ratio.</p>
+            </div>
+            <span class="badge-live" id="transfer-source-badge">Synced Live</span>
+          </div>
+          <div id="active-bonuses-grid" class="bonuses-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Interactive Points Transfer Calculator</h2>
+              <p>Calculate exact airline miles received (including active bonuses) or how many card points you need to transfer.</p>
+            </div>
+          </div>
+          <div class="calc-grid">
+            <div class="field-group">
+              <label class="field-label" for="calc-card">Credit Card Program</label>
+              <select id="calc-card" class="control-input"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="calc-airline">Airline Loyalty Program</label>
+              <select id="calc-airline" class="control-input"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="calc-direction">Calculation Mode</label>
+              <select id="calc-direction" class="control-input">
+                <option value="from_card">I have Credit Card Points → Airline Miles</option>
+                <option value="from_airline">I need Airline Miles → Card Points Required</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="calc-amount">Points / Miles Amount</label>
+              <input type="number" id="calc-amount" class="control-input tabular" value="50000" min="100" step="500" />
+            </div>
+          </div>
+          <div id="calc-output" class="calc-result-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Full Transfer Partner Matrix</h2>
+              <p>Complete mapping between US transferable card currencies and airline mileage programs. Click any ratio to search flights.</p>
+            </div>
+            <input type="search" id="matrix-search-input" class="control-input matrix-search" placeholder="Filter airline or alliance..." />
+          </div>
+          <div class="table-scroll">
+            <table class="matrix-table" id="transfer-matrix-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: MY POINTS WALLET ==================== -->
+      <section id="view-wallet" class="view-section" hidden>
+        <div class="wallet-hero card">
+          <div class="wallet-hero-info">
+            <h2>My Points &amp; Miles Wallet</h2>
+            <p>Enter your card and airline balances (saved locally in your browser) to highlight bookable flights and compute exact transfers.</p>
+          </div>
+          <div class="wallet-summary-metrics">
+            <div class="metric-tile">
+              <span class="metric-label">Transferable Card Pts</span>
+              <strong class="metric-val tabular" id="wallet-cards-sum">0</strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Airline Miles</span>
+              <strong class="metric-val tabular" id="wallet-airlines-sum">0</strong>
+            </div>
+            <div class="metric-tile accent">
+              <span class="metric-label">Est. Travel Value</span>
+              <strong class="metric-val tabular" id="wallet-est-value">$0</strong>
+            </div>
+          </div>
+          <div class="wallet-actions-bar">
+            <button type="button" class="btn-primary btn-sm" id="wallet-sample-btn">Load Sample Wallet</button>
+            <button type="button" class="btn-secondary btn-sm" id="wallet-export-btn">Export JSON</button>
+            <label class="btn-secondary btn-sm file-btn">
+              Import JSON
+              <input type="file" id="wallet-import-input" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn-ghost btn-sm danger-text" id="wallet-clear-btn">Clear All</button>
+          </div>
+        </div>
+
+        <div class="wallet-columns">
+          <div class="card">
+            <h3>Transferable Credit Card Points</h3>
+            <p class="muted small-desc">Flexible points that transfer to multiple airline programs.</p>
+            <div id="wallet-cards-list" class="wallet-inputs-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Airline Mileage Balances</h3>
+            <p class="muted small-desc">Existing miles sitting directly in your frequent flyer accounts.</p>
+            <div id="wallet-airlines-list" class="wallet-inputs-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FLIGHT DETAIL MODAL ==================== -->
+    <div id="flight-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-flight-title">
+      <div class="modal-panel modal-lg">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow" id="modal-flight-eyebrow">Award Flight Itinerary</div>
+            <h3 id="modal-flight-title">Loading flight details...</h3>
+          </div>
+          <button type="button" class="modal-close" id="close-flight-modal" aria-label="Close modal">✕</button>
+        </div>
+        <div class="modal-body" id="flight-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== CALENDAR HEATMAP MODAL ==================== -->
+    <div id="calendar-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-cal-title">
+      <div class="modal-panel modal-lg">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">Award Availability Heatmap</div>
+            <h3 id="modal-cal-title">Daily Lowest Miles</h3>
+          </div>
+          <button type="button" class="modal-close" id="close-calendar-modal" aria-label="Close modal">✕</button>
+        </div>
+        <div class="modal-body" id="calendar-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-panel modal-sm">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">Data Source Configuration</div>
+            <h3 id="modal-settings-title">Seats.aero API Settings</h3>
+          </div>
+          <button type="button" class="modal-close" id="close-settings-modal" aria-label="Close modal">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-box">
+            <p><strong>Current Mode:</strong> <span id="settings-current-mode">Free Public Seats.aero Data (60-day window)</span></p>
+            <p class="muted">PointPilot works out of the box with no API key required for departures within the next 60 days (up to 1,000 queries/day per IP).</p>
+            <hr class="divider" />
+            <label class="field-label" for="pro-api-key-input">Optional: Seats.aero Pro Partner API Key (365-day window)</label>
+            <input type="password" id="pro-api-key-input" class="control-input" placeholder="pro_xxxxxxxxxxxxxxxx..." />
+            <p class="muted small-desc">Stored locally in your browser's localStorage and sent only when querying dates beyond 60 days.</p>
+            <div class="modal-footer-actions">
+              <button type="button" class="btn-ghost danger-text" id="clear-pro-key-btn">Remove Key</button>
+              <button type="button" class="btn-primary" id="save-pro-key-btn">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

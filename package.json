@@ -1,0 +1,14 @@
+{
+  "name": "pointpilot",
+  "version": "1.0.0",
+  "description": "Real-time award flight & credit card points search engine powered by Seats.aero",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=12.13.0"
+  },
+  "license": "MIT"
+}
